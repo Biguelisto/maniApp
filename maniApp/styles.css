@@ -304,7 +304,6 @@ dialog[open]::backdrop {
 #banner-picker-modal .modal-input {
     font-size: 1.1rem;
     padding: 12px 15px 8px 12px;
-    /* padding-right normal, sem espaço pro ícone */
 }
 
 .modal-close {

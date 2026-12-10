@@ -61,3 +61,4 @@ const logoLink = document.querySelector('.header-logo a');
 logoLink.addEventListener('auxclick', (e) => {
     e.preventDefault();
 });
+
