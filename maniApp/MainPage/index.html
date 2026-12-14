@@ -78,9 +78,12 @@
                         <input class="modal-input" data-field="lobbyName" type="text"
                             placeholder="Minha Primeira Match...">
 
-                        <p class="modal-title">ID/Url do lobby</p>
+                        <div class="modal-title-row">
+                            <p class="modal-title">ID/Url do lobby</p>
+                            <div class="lobby-id-list" id="lobby-id-list"></div>
+                        </div>
                         <div class="modal-input-wrapper">
-                            <input class="modal-input" data-field="lobbyId" type="text" placeholder="118999927...">
+                            <input class="modal-input" data-field="lobbyId" type="text" placeholder="118999927..." maxlength="10" >
                             <img src="..\assets\add.png" alt="add" class="modal-add-icon">
                         </div>
                         <span class="lobby-id-error">Insira um id válido</span>

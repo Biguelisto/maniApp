@@ -23,7 +23,7 @@ function create_score_row(score, position, users) {
 
     // RANK
     const rankDiv = create_cell('rank', '');
-    rankDiv.appendChild(create_cell('rank-number', '#' + position));
+    rankDiv.appendChild(create_cell('rank-number', String(position).padStart(2, '0')));
     const gradeImg = document.createElement('img');
     gradeImg.src = `../assets/${score.rank}.svg`;
     gradeImg.alt = score.rank;

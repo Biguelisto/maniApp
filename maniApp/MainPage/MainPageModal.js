@@ -17,6 +17,53 @@ const LobbyBanner = modal.querySelector('[data-field="lobbyBanner"]')
 const lobbyIdError = modal.querySelector('.lobby-id-error');
 const matchGrid = document.querySelector('.match-grid');
 
+//botão para adicionar mais ids
+const lobbyIds = [];
+const lobbyIdList = modal.querySelector('#lobby-id-list');
+const regexSoNumeros = /^[0-9]+$/;
+const addIcon = modal.querySelector('.modal-add-icon');
+
+addIcon.addEventListener('click', () => {
+    const id = LobbyId.value.trim();
+
+    if (!regexSoNumeros.test(id) || lobbyIds.includes(id)) {
+        lobbyIdError.classList.add('show');
+        setTimeout(() => {
+            lobbyIdError.classList.remove('show');
+        }, 1000);
+        return;
+    }
+
+    lobbyIds.push(id);
+    renderLobbyIdList();
+    LobbyId.value = '';
+    console.log(lobbyIds);
+});
+
+function renderLobbyIdList() {
+    lobbyIdList.replaceChildren();
+
+    // os 3 últimos IDs inseridos
+    const lastIds = lobbyIds.slice(-3);
+    lastIds.forEach(id => {
+        const idDiv = document.createElement('div');
+        idDiv.className = 'lobby-id';
+        idDiv.textContent = id;
+        lobbyIdList.appendChild(idDiv);
+    });
+
+    // etiqueta "+N" com os que ficaram de fora
+    const extra = lobbyIds.length - lastIds.length;
+    if (extra > 0) {
+        const moreDiv = document.createElement('div');
+        moreDiv.className = 'lobby-id lobby-id-more';
+        moreDiv.textContent = '+' + extra;
+        lobbyIdList.appendChild(moreDiv);
+        moreDiv.title = lobbyIds.slice(0, extra).join(', ');
+    }
+
+}
+
 // banner Picker (Abre segundo Modal)
 const bannerPickerModal = document.getElementById('banner-picker-modal');
 const openBannerPicker = document.getElementById('open-banner-picker');
@@ -68,6 +115,8 @@ modal.addEventListener('close', () => {
     LobbyId.value = "";
     LobbyBanner.value = "";
     bannerPickerInput.value = "";
+    lobbyIds.length = 0;
+    renderLobbyIdList();
 
     // restaura o preview
     bannerPreviewImg.src = default_icon;
@@ -111,12 +160,10 @@ function create_new_button(match, id) {
 const submitButton = modal.querySelector('.modal-create-btn')
 submitButton.addEventListener('click', async () => {
     const name = LobbyName.value;
-    const id = LobbyId.value;
     const banner = LobbyBanner.value;
 
-    // Validação do ID do lobby (apenas números)
-    const regexSoNumeros = /^[0-9]+$/;
-    if (!regexSoNumeros.test(id)) {
+    // precisa ter pelo menos um ID na lista
+    if (lobbyIds.length === 0) {
         lobbyIdError.classList.add('show');
         setTimeout(() => {
             lobbyIdError.classList.remove('show');
@@ -124,11 +171,14 @@ submitButton.addEventListener('click', async () => {
         return;
     }
 
+    // cópia da lista (o 'close' do modal esvazia a original)
+    const ids = [...lobbyIds];
+
     // Cria objeto match e escreve no cache
-    const match = { 
-        lobbyName: name, 
-        lobbyId: id, 
-        lobbyBanner: banner 
+    const match = {
+        lobbyName: name,
+        lobbyId: ids,
+        lobbyBanner: banner
     };
 
     // Cria objeto MatchCache e escreve no cache

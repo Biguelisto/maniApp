@@ -85,12 +85,44 @@ function create_song_card(song, users) {
 
 async function loadSongs() {
     const dados = await ReadMatchCache(id);
-    const matchData = await GetMatch(dados.MatchIDs);
-    const songs = matchData.events.filter(event => event.game && event.game.beatmap);
+
+    let lobbyIds;
+    if (Array.isArray(dados.MatchIDs)) {
+        lobbyIds = dados.MatchIDs;
+    } else {
+        lobbyIds = [dados.MatchIDs];
+    }
+
+    const matches = [];
+    for (const lobbyId of lobbyIds) {
+        const matchData = await GetMatch(lobbyId);
+        matches.push(matchData);
+    }
+
+    const events = matches.flatMap(m => m.events);
+    const users = matches.flatMap(m => m.users);
+
+    const songs = events.filter(event => event.game && event.game.beatmap);
+
+    const grouped = new Map();
 
     songs.forEach(song => {
-        create_song_card(song, matchData.users);
+        const beatmapId = song.game.beatmap.id;
 
+        if (grouped.has(beatmapId)) {
+            // mapa repetido: junta os scores na array que já existe
+            grouped.get(beatmapId).game.scores.push(...song.game.scores);
+        } else {
+            // mapa novo: cria uma nova array com uma cópia do game
+            grouped.set(beatmapId, {
+                game: { ...song.game, scores: [...song.game.scores] }
+            });
+        }
+
+    });
+
+    grouped.forEach(song => {
+        create_song_card(song, users);
     });
 }
 

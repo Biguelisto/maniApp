@@ -89,6 +89,12 @@ app.whenReady().then(() => {
         win.maximize()
     })
     
+    win.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'F11') {
+        win.setFullScreen(!win.isFullScreen());
+        event.preventDefault();
+    }
+});
 
     win.addListener("closed", () => {
     })
