@@ -59,7 +59,6 @@ body {
     margin-left: 50px;
 }
 
-/* loading 
 .loading-box {
     grid-column: 1 / -1;
     display: flex;
@@ -68,12 +67,12 @@ body {
 }
 
 .spinner {
-    width: 40px;
-    height: 40px;
-    border: 4px solid rgba(255, 102, 170, 0.25);
+    width: 50px;
+    height: 50px;
+    border: 3px solid rgba(255, 102, 170, 0.25);
     border-top-color: #FF66AA;
     border-radius: 50%;
-    animation: spin 0.8s linear infinite;
+    animation: spin 0.4s linear infinite;
 }
 
 @keyframes spin {
@@ -286,7 +285,14 @@ dialog {
     border-radius: 0;
     inset: 0;
     overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.25s ease, 
+    display 0.25s allow-discrete, 
+    overlay 0.25s allow-discrete;
 }
+
+
+
 
 .modal-content {
     position: absolute;
@@ -322,6 +328,16 @@ dialog::backdrop {
 
 dialog[open]::backdrop {
     opacity: 1;
+}
+
+@starting-style {
+    dialog[open] {
+        opacity: 0;
+    }
+
+    dialog[open]::backdrop {
+        opacity: 0;
+    }
 }
 
 #banner-picker-modal .modal-content {

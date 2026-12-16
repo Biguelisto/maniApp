@@ -41,8 +41,13 @@ const navLinks = document.querySelectorAll('.nav-list a');
 
 if (id) { //validação contra id null
     navLinks.forEach(link => {
+        if (link.href.includes('id=')) {
+            return
+        }
         link.href = link.href + '?id=' + id;
+        console.log(link.href);
     });
+    console.log(id);
 }
 
 async function loadMatch() {
@@ -62,3 +67,17 @@ logoLink.addEventListener('auxclick', (e) => {
     e.preventDefault();
 });
 
+// (Loading) mostra o círculo girando dentro de um elemento e devolve a caixa,
+// para quem chamou poder remover depois
+export function show_loading(container) {
+    const loadingBox = document.createElement('div');
+    loadingBox.className = 'loading-box';
+
+    const spinner = document.createElement('div');
+    spinner.className = 'spinner';
+
+    loadingBox.appendChild(spinner);
+    container.appendChild(loadingBox);
+
+    return loadingBox;
+}

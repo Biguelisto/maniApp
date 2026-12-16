@@ -1,5 +1,6 @@
 import { ReadMatchCache, GetMatch } from "../APIWrapper.js"
 import { open_scores_modal } from "./leaderboardModal.js"
+import { show_loading } from "../titlebar.js"
 
 const params = new URLSearchParams(window.location.search);
 const id = params.get('id');
@@ -84,6 +85,7 @@ function create_song_card(song, users) {
 }
 
 async function loadSongs() {
+    const loadingBox = show_loading(songGrid);
     const dados = await ReadMatchCache(id);
 
     let lobbyIds;
@@ -120,7 +122,7 @@ async function loadSongs() {
         }
 
     });
-
+    loadingBox.remove();
     grouped.forEach(song => {
         create_song_card(song, users);
     });
