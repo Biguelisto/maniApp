@@ -1,6 +1,6 @@
 import { ReadMatchCache, GetMatch } from "../APIWrapper.js"
 import { open_scores_modal } from "./leaderboardModal.js"
-import { show_loading } from "../titlebar.js"
+import { show_loading } from "../titleBar.js"
 
 const params = new URLSearchParams(window.location.search);
 const id = params.get('id');
@@ -33,6 +33,14 @@ function format_duration(total) {
     const minutes = Math.floor(total / 60);
     const seconds = total % 60;
     return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+// melhora na busca
+function normalize_text(text) {
+    return text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
 }
 
 function create_song_card(song, users) {
@@ -82,10 +90,18 @@ function create_song_card(song, users) {
     songGrid.appendChild(containerDiv);
     containerDiv.querySelectorAll('.song-card-text').forEach(el => fit_text(el, 8));
 
+    containerDiv.dataset.search = normalize_text([
+        song.game.beatmap.beatmapset.title,
+        song.game.beatmap.beatmapset.artist,
+        song.game.beatmap.version,
+        song.game.beatmap.beatmapset.creator
+    ].join(' '));
+
 }
 
 async function loadSongs() {
     const loadingBox = show_loading(songGrid);
+
     const dados = await ReadMatchCache(id);
 
     let lobbyIds;
@@ -125,6 +141,7 @@ async function loadSongs() {
     loadingBox.remove();
     grouped.forEach(song => {
         create_song_card(song, users);
+        console.log(song);
     });
 }
 
@@ -140,3 +157,24 @@ function fit_text(el, minSize) {
         el.style.fontSize = size + 'px';
     }
 }
+
+// busca na searchbar
+const searchInput = document.getElementById('song-search');
+
+searchInput.addEventListener('input', () => {
+    const words = normalize_text(searchInput.value)
+        .trim()
+        .split(' ')
+        .filter(Boolean);
+
+    const cards = songGrid.querySelectorAll('.song-card-container');
+
+    cards.forEach(card => {
+        if (words.every(word => card.dataset.search.includes(word))) {
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+

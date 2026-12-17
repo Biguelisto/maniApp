@@ -279,3 +279,46 @@
     box-shadow: 0px 1px 1px #1C1719;
     font-family: 'Allerta', sans-serif;
 }
+
+.app-search-area {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    margin-right: 20px;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 300px;
+    height: 45px;
+    padding: 0 14px;
+    background: #3d2932;
+    border-radius: 15px;
+}
+
+.search-box img {
+    height: 24px;
+    width: 24px;
+    object-fit: contain;
+}
+
+.search-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 1rem;
+    font-family: 'Allerta', sans-serif;
+}
+
+.search-input::placeholder {
+    color: #9d8f96;
+}
+
+.search-box:focus-within {
+    box-shadow: 0 0 0 1px #FF66AA;
+}
