@@ -29,6 +29,18 @@ function create_grid_item(text, iconSrc, label) {
     return gridDiv;
 }
 
+// se o jogo é scorev2, todo score ganha o mod SV2
+function with_scorev2(song) {
+    if (song.game.scoring_type !== 'scorev2') {
+        return song.game.scores;
+    }
+
+    return song.game.scores.map(score => ({
+        ...score,
+        mods: [...score.mods, { acronym: 'SV2' }]
+    }));
+}
+
 function format_duration(total) {
     const minutes = Math.floor(total / 60);
     const seconds = total % 60;
@@ -126,18 +138,19 @@ async function loadSongs() {
 
     songs.forEach(song => {
         const beatmapId = song.game.beatmap.id;
+        const scores = with_scorev2(song);
 
         if (grouped.has(beatmapId)) {
             // mapa repetido: junta os scores na array que já existe
-            grouped.get(beatmapId).game.scores.push(...song.game.scores);
+            grouped.get(beatmapId).game.scores.push(...scores);
         } else {
             // mapa novo: cria uma nova array com uma cópia do game
             grouped.set(beatmapId, {
-                game: { ...song.game, scores: [...song.game.scores] }
+                game: { ...song.game, scores: [...scores] }
             });
         }
-
     });
+    
     loadingBox.remove();
     grouped.forEach(song => {
         create_song_card(song, users);
