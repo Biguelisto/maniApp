@@ -314,6 +314,12 @@ dialog {
     flex-shrink: 0;
 }
 
+.modal-content,
+.lb-modal-content {
+    translate: 0 0;
+    transition: translate 0.25s ease;
+}
+
 dialog[open] {
     display: flex;
     opacity: 1;
@@ -337,6 +343,11 @@ dialog[open]::backdrop {
 
     dialog[open]::backdrop {
         opacity: 0;
+    }
+
+    dialog[open] .modal-content,
+    dialog[open] .lb-modal-content {
+        translate: 0 16px;
     }
 }
 
