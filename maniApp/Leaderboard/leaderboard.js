@@ -55,6 +55,68 @@ function normalize_text(text) {
         .replace(/[\u0300-\u036f]/g, '');
 }
 
+// O valor mínimo pra mostrar o item (Música)
+const score_strictness = 110;
+// Pode mudar esse valor a vontade.
+
+function levenshtein(S1, S2) {
+    const rows = S1.length + 1;
+    const cols = S2.length + 1;
+
+    const matrix = [];
+    for (let i = 0; i < rows; i++) {
+        matrix[i] = [];
+        matrix[i][0] = i;
+    }
+    for (let x = 0; x < cols; x++) {
+        matrix[0][x] = x;
+    }
+    for (let i = 1; i < rows; i++) {
+        for (let x = 1; x < cols; x++) {
+            const cost = S1[i - 1] === S2[x - 1] ? 0 : 1;
+            matrix[i][x] = Math.min(
+                matrix[i - 1][x] + 1,
+                matrix[i][x - 1] + 1,
+                matrix[i - 1][x - 1] + cost
+            );
+        }
+    }
+
+    return matrix[rows - 1][cols - 1];
+}
+
+
+    /* Pega o quão similar as duas strings são uma da outra usando o algoritmo 
+    levensthein + diferença de tamanho (prioriza strings com o tamanho parecido) */
+function similarity(S1, S2) {
+    const distance = levenshtein(S1, S2);
+    const max_len = Math.max(S1.length, S2.length);
+
+    if (max_len === 0) {
+        return 1;
+    }
+    return 1 - (distance / max_len);
+}
+
+function get_score(query, token) {
+    query = normalize_text(query);
+    token = normalize_text(token);
+
+    if (query === token) {
+        return 10 ** 12;
+    }
+
+    let score = similarity(query, token) * 250;
+
+    const start_pos = token.indexOf(query);
+    if (start_pos !== -1) {
+        score += 100;
+        score += 250 / (start_pos + 1);
+    }
+
+    return score;
+}
+
 function create_song_card(song, users) {
     const difDiv = document.createElement('div');
     difDiv.textContent = song.game.beatmap.version;
@@ -150,7 +212,7 @@ async function loadSongs() {
             });
         }
     });
-    
+
     loadingBox.remove();
     grouped.forEach(song => {
         create_song_card(song, users);
@@ -183,11 +245,18 @@ searchInput.addEventListener('input', () => {
     const cards = songGrid.querySelectorAll('.song-card-container');
 
     cards.forEach(card => {
-        if (words.every(word => card.dataset.search.includes(word))) {
+        const cardWords = card.dataset.search.split(' ');
+
+        const matches = words.every(word => {
+            const scores = cardWords.map(cardWord => get_score(word, cardWord));
+            console.log(word, Math.max(...scores));
+            return Math.max(...scores) >= score_strictness;
+        });
+
+        if (matches) {
             card.style.display = '';
         } else {
             card.style.display = 'none';
         }
     });
 });
-
